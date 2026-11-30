@@ -1,19 +1,21 @@
-# Day 3 – LangChain Chain and Agent
+# LLM Multi-Provider Evaluation & Chat Agent Project
 
-This exercise introduces a LangChain chain and a basic agent using the Brilliants Coaching Center theme. The assistant handles sample questions about the centre.
+This notebook demonstrates how to set up, query, and evaluate three prominent Large Language Model (LLM) API providers using **LangChain**: **Groq**, **OpenAI**, and **Google Gemini**.
 
-### Process
-- Created a prompt template and chain.
-- Used conversation history.
-- Tried sample questions and checked the responses.
-- Ran a 10-case acceptance test.
-- Looked at a basic agent without tools.
+---
 
-### Run it
-1. Open `Day-3.ipynb` in Google Colab.
-2. Add `GROQ_API_KEY` to Colab Secrets and enable notebook access.
-3. Run the notebook.
-4. Download `task.py` and `tests.csv`, if generated, and add them here.
+## 📊 API Comparison & Performance Summary
 
-The test cases and centre information are for demonstration.
+| Provider | Default Model Checked | Performance Notes & Error Profiles |
+| :--- | :--- | :--- |
+| **Groq** | `openai/gpt-oss-120b` | **Excellent & Highly Stable**: Handled all 10 tests with 80% baseline compliance and zero rate-limiting/token quota blocks. |
+| **OpenAI** | `gpt-4o-mini` | **Quota Restricted**: Halted execution with a **429 (credit_balance_exhausted)** error because there were insufficient credits on the target account. |
+| **Google Gemini**| `gemini-3.5-flash` | **Rate Limited on Free Tier**: Easily hit a **429 RESOURCE_EXHAUSTED** error because the free tier enforces a strict 5 requests-per-minute (RPM) ceiling. |
 
+---
+
+## 🌡️ Optimal Temperature Setting
+
+### Which temperature works perfectly?
+* **`temperature = 0.3` (Recommended)**: Best suited for system tasks, enterprise compliance, and structured data-matching checks (such as the `must_include` test validations). It ensures low variance, high determinism, and highly repeatable responses.
+* **`temperature = 1.0` (High Variance)**: Triggers creative variation, which can degrade strict assertion checks. Minor phrase variations cause evaluations to fail intermittently even when the core facts are technically present.
