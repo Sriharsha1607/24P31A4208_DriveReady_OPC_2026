@@ -1,0 +1,10 @@
+
+langchain
+langchain-groq
+langgraph
+langgraph-checkpoint
+chromadb
+python-dotenv
+pydantic
+typing-extensions
+python-telegram-bot==22.0
