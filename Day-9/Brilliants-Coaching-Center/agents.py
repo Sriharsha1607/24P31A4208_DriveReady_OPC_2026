@@ -13,6 +13,15 @@ from tools import (
     save_admission,
 )
 
+from tools import (
+    llm,
+    COACHING_INFO,
+    search_faq,
+    get_center_information,
+    save_admission,
+    send_admission_email,
+)
+
 from pydantic import BaseModel, Field
 
 
@@ -360,8 +369,10 @@ def owner_approval(state: dict) -> dict:
     }
 
 
+
+
 def operations_agent(state: dict) -> dict:
-    """Save an enquiry only after owner approval."""
+    """Save an enquiry after owner approval and notify the owner."""
 
     if state.get("approved") is not True:
         return {
@@ -369,14 +380,47 @@ def operations_agent(state: dict) -> dict:
         }
 
     enquiry = state.get("enquiry", {})
-    save_admission(enquiry)
+
+    try:
+        # Save to CSV and Google Sheets first.
+        save_admission(enquiry)
+
+    except Exception:
+        import logging
+        logging.exception("Admission storage failed.")
+
+        return {
+            "reply": (
+                "Your enquiry received owner approval, but saving it "
+                "to Google Sheets failed. The local CSV backup has "
+                "been retained. The center team will investigate."
+            )
+        }
+
+    try:
+        # Send Gmail notification only after successful storage.
+        send_admission_email(enquiry)
+
+    except Exception:
+        import logging
+        logging.exception("Admission email notification failed.")
+
+        return {
+            "reply": (
+                "Your enquiry has been approved and saved successfully "
+                "to our admission records. However, the email notification "
+                "could not be sent."
+            )
+        }
 
     return {
         "reply": (
-            "The owner-approved enquiry has been saved successfully "
-            "in the admissions records."
-        ),
+            "Your admission enquiry has been approved and saved "
+            "successfully. The center owner has also been notified."
+        )
     }
+
+
 
 
 def decline_agent(state: dict) -> dict:

@@ -7,7 +7,8 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-
+credentials.json
+*.json
 team.log
 data/chroma/
 data/admissions.csv

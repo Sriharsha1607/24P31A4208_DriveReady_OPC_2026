@@ -8,3 +8,4 @@ python-dotenv
 pydantic
 typing-extensions
 python-telegram-bot==22.0
+gspread
